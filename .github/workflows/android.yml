@@ -18,10 +18,21 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v3
-      - run: npm ci || npm install
-      - run: npx cap sync android
-      - working-directory: android
-        run: ./gradlew assembleDebug --console=plain
+        with:
+          cache: false
+          api-level: 34
+          build-tools: 34.0.0
+      - name: Install & Sync Capacitor (if package.json exists)
+        run: |
+          if [ -f package.json ]; then
+            npm ci || npm install
+            npx cap sync android
+          fi
+      - name: Grant gradlew permission
+        run: chmod +x android/gradlew
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --console=plain --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: village-cricket-debug-apk
