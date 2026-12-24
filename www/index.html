@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101114">
+<title>Village Cricket Pro v1.5</title>
+<style>
+:root{--bg:#f1f4f8;--panel:#ffffff;--panel2:#f8fafc;--line:#dce2eb;--red:#d92732;--gold:#f0ad24;--green:#168b59;--muted:#657184;--white:#18202b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#f7f9fc,#e9eef5);color:var(--white);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:0 4px 18px #1b2b4210;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}.brandmark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#ff514b,#8d1111);display:grid;place-items:center;font-weight:1000;font-size:20px}.brand h1{font-size:17px;line-height:1.1;margin:0;letter-spacing:.7px}.brand small{color:var(--muted);font-size:11px}
+header .creator{font-size:11px;color:#4a5568;text-align:right}header .creator b{display:block;color:var(--red);font-size:13px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 14px;border-bottom:1px solid var(--line);background:#f9fbfe}
+nav button,.btn{border:1px solid #ffffff;background:linear-gradient(145deg,#ffffff,#e8edf5);color:#202a38;padding:10px 13px;border-radius:12px;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:5px 5px 12px #aeb8c733,-4px -4px 10px #ffffff;transition:.15s}
+nav button.active,.btn.primary{background:linear-gradient(145deg,#f14a53,#bd1724);border-color:#ff9ca2;color:white;box-shadow:inset 1px 1px 2px #ffffff66,5px 6px 14px #9b182633}
+.btn.green{background:linear-gradient(145deg,#37c987,#087847);border-color:#8ee8bb;color:white}.btn.warn{background:linear-gradient(145deg,#ffd36e,#e39a16);border-color:#ffe6a7;color:#382400}.btn.ghost{background:transparent;box-shadow:none}.btn:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.4)}
+main{max-width:1200px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:13px}.card{background:linear-gradient(145deg,#ffffff,#f7f9fc);border:1px solid #fff;border-radius:17px;padding:15px;min-width:0;box-shadow:0 8px 25px #263b5510}.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}
+h2{font-size:21px;margin:0 0 13px}h3{font-size:15px;margin:0 0 10px;color:#1e293b}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
+input,select{width:100%;background:#fff;border:1px solid #d6deea;color:#202a38;border-radius:9px;padding:10px;margin:4px 0 10px;min-width:0}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-top:6px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .btn{flex:0 0 auto}
+.scorehero{background:linear-gradient(125deg,#26364d,#111c2d);border:1px solid #52627a;border-radius:18px;padding:18px;position:relative;overflow:hidden;color:#fff}
+.scorehero:after{content:"VCP";position:absolute;right:10px;bottom:-35px;font-size:100px;font-weight:1000;color:#ffffff08;pointer-events:none}
+.scoreline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.score{font-size:clamp(36px,7vw,64px);font-weight:1000;letter-spacing:-2px}.overs{font-size:18px;color:#d4d9e2}.teamname{font-weight:900;font-size:18px}.runrate{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}.runrate b{display:block;font-size:18px;color:#ffcf70}
+.actiongrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.actiongrid .btn{padding:16px 6px;font-size:17px}.actiongrid .btn small{display:block;font-size:10px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase}
+.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#f5f8fc;border:1px solid var(--line);padding:11px;border-radius:10px}.stat b{font-size:21px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.notice{border-left:3px solid var(--gold);padding:9px 12px;background:#fff8e6;color:#6e4900;border-radius:6px;font-size:12px}
+.overlock-banner{background:linear-gradient(90deg,#a91525,#d92732);color:#fff;padding:10px 14px;border-radius:10px;font-weight:800;margin-bottom:10px;display:none;align-items:center;justify-content:space-between;gap:10px}
+.listitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pill{background:#2b3039;border-radius:20px;padding:4px 9px;font-size:11px;color:#dce1e9;display:inline-block;margin:2px}
+.camera-wrap{background:#050607;border-radius:14px;overflow:hidden;position:relative;min-height:260px;display:grid;place-items:center}
+#cameraVideo{width:100%;max-height:520px;object-fit:contain;display:none}#cameraCanvas{width:100%;display:none}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:30px;font-weight:700;display:none;z-index:99;box-shadow:0 5px 25px #0008}
+.field{width:100%;max-width:560px;aspect-ratio:1.25;background:radial-gradient(ellipse,#276b3d,#17482d);border:3px solid #a8d6a9;border-radius:50%;margin:10px auto;position:relative;touch-action:none;user-select:none}
+.field:before{content:"";position:absolute;inset:35%;border:2px solid #d6e8c7;border-radius:6px;pointer-events:none}.field:after{content:"";position:absolute;left:50%;top:35%;height:30%;border-left:2px solid #d6e8c7;pointer-events:none}
+.fielder{position:absolute;transform:translate(-50%,-50%);background:#fff;color:#101318;border-radius:22px;padding:4px 8px 4px 4px;font-size:10px;font-weight:800;border:2px solid var(--gold);cursor:grab;display:flex;align-items:center;gap:5px;box-shadow:0 4px 10px #0005;touch-action:none;z-index:2}
+.fielder:active{cursor:grabbing;z-index:5}
+.fielder img,.fielder .fav{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#1e293b;color:#fff;display:grid;place-items:center;font-size:9px;font-weight:900;flex-shrink:0}
+.fielder .ftxt{line-height:1.15;text-align:left}.fielder .ftxt small{display:block;color:#64748b;font-weight:600;font-size:8px}
+footer{text-align:center;color:#707987;font-size:11px;padding:25px}
+.broadcast-banner{margin:14px 14px 0;padding:13px 18px;border-radius:16px;background:linear-gradient(110deg,#111b2d,#263f60 48%,#a51e2a);color:#fff;box-shadow:0 10px 28px #14243a22;display:flex;align-items:center;justify-content:space-between;gap:12px}.broadcast-banner strong{font-size:clamp(14px,2.5vw,21px);letter-spacing:1.5px}.broadcast-banner small{display:block;color:#dce8f7;font-size:10px;letter-spacing:2px}.broadcast-banner .live-tag{background:#fff;color:#a51e2a;border-radius:30px;padding:6px 11px;font-size:10px;font-weight:1000;letter-spacing:1px}
+.ticker{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#101e33,#273c5b,#101e33);color:#fff;border-radius:0 0 13px 13px;padding:9px 0;font-weight:900;letter-spacing:1px}.ticker span{display:inline-block;padding-left:100%;animation:marquee 18s linear infinite}.ticker b{color:#ffcf66;margin:0 18px}@keyframes marquee{to{transform:translateX(-100%)}}
+.audio-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.dash-hero{margin:2px 0 14px;padding:clamp(18px,4vw,34px);border-radius:22px;color:#fff;background:radial-gradient(circle at 82% 12%,#ffffff35,transparent 25%),linear-gradient(118deg,#101a2c 0%,#233c5e 48%,#a91525 100%);box-shadow:0 18px 36px #1d2e4826;position:relative;overflow:hidden}.dash-hero:after{content:'VCP';position:absolute;right:14px;bottom:-42px;font-size:clamp(90px,18vw,170px);font-weight:1000;color:#ffffff0b;letter-spacing:-8px;pointer-events:none}.dash-hero h2{font-size:clamp(25px,5vw,42px);margin:0 0 5px;letter-spacing:1px}.dash-hero p{color:#e0e8f4;margin:0 0 17px;max-width:650px}.dash-kicker{font-size:10px;font-weight:900;letter-spacing:3px;color:#ffcf70}.dash-actions{display:flex;gap:9px;flex-wrap:wrap}.dash-actions .btn{position:relative;z-index:1}
+.connect-card{background:linear-gradient(135deg,#101b2d,#1b3656);color:white;border-radius:18px;padding:16px;border:1px solid #49617d}.connect-card h3{color:white}.connect-card .tiny{color:#c4d2e3}.connect-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.connect-step{border:1px solid #506681;border-radius:12px;padding:11px;background:#ffffff0a}.connect-step b{display:block;color:#ffcf70;font-size:12px}.connect-step span{font-size:11px;color:#d4dfed}
+.broadcast-preview{background:#07101d;color:white;border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.broadcast-person{display:flex;gap:8px;align-items:center;min-width:0}
+.broadcast-person img,.broadcast-person .avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #e7bd5a;background:#27384d;display:grid;place-items:center;font-weight:900;font-size:11px;flex-shrink:0}
+.broadcast-person .tlogo{width:28px;height:28px;border-radius:6px;object-fit:cover;border:1px solid #ffffff55;background:#1e293b;display:grid;place-items:center;font-size:8px;font-weight:900;flex-shrink:0}
+.broadcast-person small{display:block;color:#aebed2;font-size:10px}.broadcast-person strong{display:block;overflow-wrap:anywhere;font-size:13px}
+.broadcast-score{grid-column:1/-1;text-align:center;border-top:1px solid #40516a;padding-top:8px}
+.ball-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;justify-content:center}.ball-chip{padding:4px 8px;border-radius:7px;background:#24364e;color:#fff;font-size:11px;font-weight:900}.ball-chip.boundary{background:#b81e2d}.ball-chip.wicket{background:#a04a13}.ball-chip.extra{background:#7250a8}
+.connection-status{padding:10px;border-radius:10px;background:#fff3d8;color:#754800;font-size:12px;font-weight:700}
+dialog{background:#111827;color:#fff;border:1px solid #374151;border-radius:18px;max-width:540px;width:calc(100% - 24px);padding:20px;box-shadow:0 24px 60px #000a}
+dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
+dialog h2,dialog h3{color:#fff}dialog label{color:#cbd5e1}dialog input,dialog select{background:#1f2937;color:#fff;border-color:#4b5563}
+.coin-wrap{display:flex;align-items:center;gap:14px;background:#1f2937;padding:12px;border-radius:12px;margin:8px 0}
+.coin{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe89e,#d99a16);color:#382400;display:grid;place-items:center;font-weight:1000;font-size:11px;border:3px solid #fff3;flex-shrink:0;transition:transform .8s ease}
+.coin.flip{transform:rotateY(1080deg)}
+#fireworksOverlay{position:fixed;inset:0;background:rgba(7,12,24,.92);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;color:#fff}
+#fwCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fw-card{position:relative;z-index:2;background:rgba(17,24,39,.88);border:2px solid #f0ad24;border-radius:20px;padding:20px;max-width:480px;width:100%;box-shadow:0 20px 50px #000c}
+#posterCanvas{width:100%;border-radius:12px;margin:10px 0;border:1px solid #374151}
+.bat-ind{color:#ffcf70;font-weight:1000;margin-left:3px}
+@media(max-width:760px){.span8,.span6,.span4{grid-column:span 12}.statgrid{grid-template-columns:repeat(2,1fr)}header .creator{display:none}.actiongrid{grid-template-columns:repeat(4,1fr)}main{padding:11px}.card{padding:12px}}
+@media(max-width:620px){.connect-grid{grid-template-columns:1fr}.broadcast-preview{grid-template-columns:1fr}.broadcast-score{grid-column:1}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="brandmark">🏏</div><div><h1>VILLAGE CRICKET PRO <span style="font-size:11px;color:var(--red)">v1.5</span></h1><small>YOUR VILLAGE. YOUR CRICKET. YOUR GLORY.</small></div></div>
+ <div class="creator">CREATED & DEVELOPED BY <b>AMAN ALI</b></div>
+</header>
+<nav>
+ <button class="active" data-page="home">Dashboard</button><button data-page="live">Live Scoring</button><button data-page="teams">Teams & Players</button><button data-page="fixtures">Fixtures</button><button data-page="analytics">Analytics</button><button data-page="camera">Camera Studio</button><button data-page="connect">Connectivity / Live</button><button data-page="field">Field Setup</button>
+</nav>
+<div class="broadcast-banner"><div><small>VILLAGE CRICKET PRO • MATCH DAY BROADCAST</small><strong id="bannerMatchTitle">THE VILLAGE ARENA</strong></div><span class="live-tag">● LIVE MATCH</span></div>
+<div class="ticker"><span id="tickerText">VILLAGE CRICKET PRO v1.5 <b>•</b> CREATE TEAMS <b>•</b> PLAY YOUR MATCH <b>•</b> YOUR VILLAGE. YOUR CRICKET. YOUR GLORY.</span></div>
+<main>
+<section class="page active" id="home">
+ <div class="grid">
+  <div class="span12 dash-hero"><div class="dash-kicker">YOUR VILLAGE · YOUR CRICKET · YOUR GLORY</div><h2>VILLAGE CRICKET PRO v1.5</h2><p>Match scoring, player profiles, fielding maps, automated toss, winner posters and a broadcast-style camera studio — built for your local cricket ground.</p><div class="dash-actions"><button class="btn primary" onclick="newMatch()">＋ CREATE MATCH</button><button class="btn" onclick="showPage('camera')">▶ BROADCAST STUDIO</button><button class="btn" onclick="showPage('connect')">⇄ CONNECT DEVICES</button></div></div>
+  <div class="card span4"><div class="stat"><span>TEAMS SAVED</span><b id="homeTeams">0</b></div></div>
+  <div class="card span4"><div class="stat"><span>PLAYERS SAVED</span><b id="homePlayers">0</b></div></div>
+  <div class="card span4"><div class="stat"><span>COMPLETED MATCHES</span><b id="homeMatches">0</b></div></div>
+  <div class="card span8"><h3>Current Match</h3><div id="homeCurrent" class="empty">No match started yet. Create a match to begin scoring.</div></div>
+  <div class="card span4"><h3>Quick Actions</h3><div class="row"><button class="btn" onclick="showPage('teams')">Manage Teams</button><button class="btn" onclick="showPage('fixtures')">View Fixtures</button></div><p class="tiny">Your data is saved locally in this browser on this device.</p></div>
+  <div class="card span12"><div class="notice">Offline mode: scoring, player records, fielding map and match history work without internet. Camera access depends on browser/device permissions. Cross-device live sync and public internet streaming are not active until a real backend/WebRTC server is connected.</div></div>
+ </div>
+</section>
+
+<section class="page" id="live">
+ <div class="grid">
+  <div class="card span12">
+   <div class="scorehero">
+    <div class="scoreline"><div><div class="teamname" id="batTeamName">No match selected</div><div class="tiny" id="inningsLabel">Set up a match to start</div></div><div class="score" id="scoreText">0/0 <span class="overs" id="oversText">(0.0)</span></div></div>
+    <div class="runrate">
+     <div>CRR<b id="crr">0.00</b></div>
+     <div>PROJECTED<b id="projected">—</b></div>
+     <div>TARGET<b id="target">—</b></div>
+     <div>RRR<b id="rrr">—</b></div>
+     <div>REQUIRED<b id="required">—</b></div>
+     <div>EXTRAS<b id="extrasTotal">0</b></div>
+     <div>PARTNERSHIP<b id="partnershipStat">0 (0)</b></div>
+    </div>
+    <div class="ball-chips" id="liveLastSix" style="justify-content:flex-start;margin-top:12px"></div>
+   </div>
+  </div>
+  <div class="card span8">
+   <div class="overlock-banner" id="overLockBanner">
+    <span>⚠ OVER COMPLETE! Select a different next bowler to unlock scoring.</span>
+   </div>
+   <h3>Ball-by-ball scoring</h3>
+   <div class="actiongrid" id="scoringButtons">
+    <button class="btn" onclick="addRuns(0)">0<small>DOT BALL</small></button><button class="btn" onclick="addRuns(1)">1<small>RUN</small></button><button class="btn" onclick="addRuns(2)">2<small>RUNS</small></button><button class="btn" onclick="addRuns(3)">3<small>RUNS</small></button>
+    <button class="btn green" onclick="addRuns(4)">4<small>FOUR</small></button><button class="btn green" onclick="addRuns(6)">6<small>SIX</small></button><button class="btn warn" onclick="addExtra('wide')">WD<small>WIDE (+1)</small></button><button class="btn warn" onclick="addExtra('no-ball')">NB<small>NO BALL (+1)</small></button>
+    <button class="btn warn" onclick="addExtra('bye')">B<small>BYE</small></button><button class="btn warn" onclick="addExtra('legbye')">LB<small>LEG BYE</small></button><button class="btn" onclick="addExtra('dead')">DB<small>DEAD BALL</small></button><button class="btn primary" onclick="takeWicket()">OUT<small>DISMISSAL</small></button>
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="undoBall()">↶ Undo Last Ball</button><button class="btn" onclick="swapStrike()">⇄ Swap Strike</button><button class="btn" onclick="finishInnings()">Finish Innings</button><button class="btn warn" onclick="declareInnings()">Declare</button></div>
+   <div class="tiny" style="margin-top:10px">Wides &amp; no-balls do not count as legal balls and are charged to the bowler. Byes &amp; leg-byes count as legal balls and are not charged to the bowler. Scoring locks after 6 legal balls until a new bowler is selected.</div>
+  </div>
+  <div class="card span4"><h3>Match Controls</h3>
+   <label>Striker (on strike *)</label><select id="striker" onchange="setBatter('striker',this.value)"></select>
+   <label>Non-striker</label><select id="nonStriker" onchange="setBatter('nonStriker',this.value)"></select>
+   <label>Current bowler</label><select id="bowler" onchange="setBowler(this.value)"></select>
+   <div class="tiny" id="nextBowlerHint">Next bowler prompt appears at the end of each over.</div>
+   <button class="btn" style="width:100%;margin-top:8px" onclick="chooseNextBatter()">＋ Choose next batter</button>
+   <div class="notice" id="matchStatus" style="margin-top:12px">Create a match first.</div>
+  </div>
+  <div class="card span6"><h3>Batting scorecard</h3><div id="batTable" class="empty">No innings data yet.</div></div>
+  <div class="card span6"><h3>Bowling figures</h3><div id="bowlTable" class="empty">No bowling data yet.</div></div>
+  <div class="card span6"><h3>Fall of Wickets</h3><div id="fowList" class="tiny empty">No wickets fallen yet.</div></div>
+  <div class="card span6"><h3>Partnerships</h3><div id="partnershipList" class="tiny empty">No partnership data yet.</div></div>
+  <div class="card span12"><h3>Recent overs / commentary</h3><div id="commentary" class="tiny">Scoring events will appear here.</div></div>
+ </div>
+</section>
+
+<section class="page" id="teams">
+ <div class="grid">
+  <div class="card span6"><h2>Create Team</h2><label>Team name</label><input id="teamName" placeholder="e.g. Village Strikers"><label>Logo image (optional)</label><input id="teamLogo" type="file" accept="image/*"><button class="btn primary" onclick="addTeam()">Save Team</button></div>
+  <div class="card span6"><h2>Add Player</h2><label>Player name</label><input id="playerName" placeholder="Player full name"><label>Team</label><select id="playerTeam"></select><label>Player photo (optional)</label><input id="playerPhoto" type="file" accept="image/*"><label>Player role</label><select id="playerRole"><option>Batsman</option><option>Bowler</option><option>All-rounder</option><option>Wicketkeeper</option><option>Fielder</option></select><label>Bowling style</label><select id="playerBowlStyle"><option value="">Not a bowler / Not set</option><option>Fast</option><option>Medium Fast</option><option>Medium Pace</option><option>Off Spinner</option><option>Leg Spinner</option><option>Leg Break</option><option>Left-arm Orthodox</option><option>Left-arm Chinaman</option></select><label><input id="playerCaptain" type="checkbox" style="width:auto;margin-right:6px">Set as team captain</label><button class="btn primary" onclick="addPlayer()">Save Player</button></div>
+  <div class="card span12"><h3>Saved Teams & Players</h3><div id="teamList" class="empty">No teams yet. Create your first team.</div></div>
+ </div>
+</section>
+
+<section class="page" id="fixtures">
+ <div class="grid">
+  <div class="card span6"><h2>Schedule a Match</h2><label>Team A</label><select id="fixA"></select><label>Team B</label><select id="fixB"></select><label>Venue / ground</label><input id="fixVenue" placeholder="Ground name / village"><label>Date & time</label><input id="fixDate" type="datetime-local"><label>Match type</label><select id="fixType"><option>Friendly</option><option>Tournament</option><option>Prize Match</option></select><button class="btn primary" onclick="saveFixture()">Save Fixture</button></div>
+  <div class="card span6"><h2>Prize / Match Money</h2><label>Prize amount (PKR)</label><input id="prizeAmount" type="number" min="0" placeholder="e.g. 5000"><label>Entry / stake per team (optional)</label><input id="stakeAmount" type="number" min="0" placeholder="e.g. 1000"><div class="notice">This section records agreed match prize details only. Keep all payments and agreements transparent between players.</div></div>
+  <div class="card span12"><h3>Upcoming & Saved Fixtures</h3><div id="fixtureList" class="empty">No fixtures saved.</div></div>
+ </div>
+</section>
+
+<section class="page" id="analytics">
+ <div class="grid">
+  <div class="card span12"><h2>Player Career Statistics</h2><div class="tiny">Totals automatically aggregate from completed matches scored in this browser.</div><div id="analyticsTable" class="empty">No player statistics yet.</div></div>
+  <div class="card span12"><h3>Match History</h3><div id="historyList" class="empty">Completed matches will appear here.</div></div>
+ </div>
+</section>
+
+<section class="page" id="camera">
+ <div class="grid">
+  <div class="card span12"><h2>Camera Studio & Scoreboard Overlay</h2><div class="notice">Camera recording requires browser camera permission. Actual 2K/4K availability depends on your device camera and browser.</div></div>
+  <div class="card span8">
+   <div class="camera-wrap"><video id="cameraVideo" autoplay muted playsinline></video><canvas id="cameraCanvas"></canvas><div id="cameraPlaceholder" class="empty" style="border:0">Camera preview will appear here.<br><span class="tiny">Start camera to preview the broadcast layout.</span></div></div>
+   <div class="row" style="margin-top:10px"><button class="btn primary" onclick="startCamera()">Start Camera</button><button class="btn" onclick="stopCamera()">Stop Camera</button><button class="btn green" id="recordBtn" onclick="toggleRecord()">● Start Recording</button></div>
+   <div class="row"><label>Video quality<select id="quality"><option value="1280x720">720p HD</option><option value="1920x1080" selected>1080p Full HD</option><option value="2560x1440">2K QHD</option><option value="3840x2160">4K UHD</option></select></label><label>Camera<select id="facing"><option value="environment">Back camera</option><option value="user">Front camera</option></select></label></div>
+  </div>
+  <div class="card span4"><h3>League Broadcast Overlay</h3>
+   <label>Show scoreboard</label><select id="overlayOn"><option value="yes">On</option><option value="no">Off</option></select>
+   <label>Overlay style</label><select id="overlayStyle"><option value="tv">TV Broadcast</option><option value="compact">Compact</option></select>
+   <div id="overlayPreview" class="broadcast-preview">
+    <div class="broadcast-person">
+     <div class="tlogo" id="ovBatLogo">BAT</div>
+     <div class="avatar" id="ovStrikerImg">ST</div>
+     <div><small>STRIKER <span class="bat-ind">● BAT</span></small><strong id="overlayBatterName">Select striker</strong><small id="overlayBatterStat">0 (0)</small></div>
+    </div>
+    <div class="broadcast-person">
+     <div class="tlogo" id="ovBowlLogo">BWL</div>
+     <div class="avatar" id="ovBowlerImg">BW</div>
+     <div><small>BOWLER</small><strong id="overlayBowlerName">Select bowler</strong><small id="overlayBowlerStat">0.0 ov · 0-0</small></div>
+    </div>
+    <div class="broadcast-person" style="grid-column:1/-1;border-top:1px solid #2b3b52;padding-top:6px">
+     <div class="avatar" id="ovNonStrikerImg" style="width:36px;height:36px">NS</div>
+     <div><small>NON-STRIKER</small><strong id="overlayNonStrikerName">Select non-striker</strong><small id="overlayNonStrikerStat">0 (0)</small></div>
+    </div>
+    <div class="broadcast-score"><b id="overlayScoreText">0/0 · 0.0 OVERS</b><div class="tiny" id="overlayProjText">CRR 0.00</div><div id="overlayBallChips" class="ball-chips"><span class="ball-chip">—</span></div></div>
+   </div>
+   <div id="recordStatus" class="pill" style="margin-top:8px">Not recording</div>
+   <div class="audio-panel"><button class="btn" id="crowdBtn" onclick="toggleCrowd()">🔊 Crowd reactions: ON</button></div>
+   <a id="downloadVideo" style="display:none;color:#d92732;font-weight:700;margin-top:8px" download="village-cricket-pro-match.webm">Download recorded video</a>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="connect">
+ <div class="grid">
+  <div class="card span12"><h2>Two-Mobile Connection Hub</h2><p class="muted">Offline scoring works fully on this device. Cross-device live sync and public live video streaming require a real hosted WebRTC/signaling server (not bundled in this single offline HTML file).</p><div class="connect-card"><h3>PRO BROADCAST WORKFLOW</h3><div class="connect-grid"><div class="connect-step"><b>PHONE 1 · SCORER</b><span>Local offline runs, wickets, overs and commentary.</span></div><div class="connect-step"><b>PHONE 2 · CAMERA</b><span>Local camera preview, recording and scoreboard overlay.</span></div><div class="connect-step"><b>VIEWERS · LIVE</b><span>Requires hosted streaming/WebRTC server to broadcast publicly.</span></div></div></div></div>
+  <div class="card span6"><h3>Scoring Phone</h3><label>Device role</label><select id="deviceRole"><option value="scorer">Scoring controller</option><option value="camera">Camera / recording phone</option></select><label>Connection method</label><select id="connectionMethod"><option>Wi-Fi Hotspot / Same Wi-Fi</option><option>Internet data</option></select><label>Match room code (local label)</label><input id="roomCode" placeholder="e.g. VCP-4821" maxlength="16"><button class="btn primary" onclick="makeRoomCode()">Generate local room code</button><button class="btn" onclick="copyRoomCode()">Copy room code</button><div class="tiny" id="roomCodeStatus">Local label only — two-device sync requires a backend signaling server.</div></div>
+  <div class="card span6"><h3>Internet Live Broadcast</h3><label>Public viewer link</label><input id="publicLiveLink" placeholder="Live link unavailable offline" readonly><div class="connection-status">Streaming server not connected. This version keeps all scoring and recording 100% local and offline.</div></div>
+ </div>
+</section>
+
+<section class="page" id="field">
+ <div class="grid">
+  <div class="card span12"><h2>Field Placement Setup</h2><div class="tiny">Drag any fielder to move them on the ground. Tap a fielder to assign a real player (with photo) from the bowling team or edit the position name.</div>
+   <div class="field" id="fieldArea"></div>
+   <div class="row" style="margin-top:10px"><button class="btn primary" onclick="autoAssignFielders()">Auto-assign Bowling Team</button><button class="btn" onclick="addFielder()">＋ Add Position</button><button class="btn" onclick="resetField()">Reset Field</button></div>
+  </div>
+ </div>
+</section>
+</main>
+<footer>VILLAGE CRICKET PRO · CREATED &amp; DEVELOPED BY AMAN ALI · Offline-first · v1.5</footer>
+<div id="toast"></div>
+
+<dialog id="matchDialog">
+ <form method="dialog" onsubmit="return false"><h2>New Match Setup</h2>
+ <label>Team A</label><select id="matchA" onchange="updateTossOptions()"></select>
+ <label>Team B</label><select id="matchB" onchange="updateTossOptions()"></select>
+ <label>Venue</label><input id="matchVenue" placeholder="Village ground">
+ <label>Overs per innings</label><input id="matchOvers" type="number" min="1" max="50" value="6">
+ <div class="coin-wrap">
+  <div class="coin" id="tossCoin">HEADS</div>
+  <div style="flex:1">
+   <div style="font-weight:800;font-size:13px">Computerized Random Toss</div>
+   <div class="row" style="margin-top:4px">
+    <select id="tossCall" style="margin:0"><option value="heads">Team A calls Heads</option><option value="tails">Team A calls Tails</option></select>
+    <button type="button" class="btn warn" onclick="flipTossCoin()">🪙 Flip Coin</button>
+   </div>
+   <div class="tiny" id="tossResultText" style="color:#ffcf70;margin-top:4px">Tap Flip Coin for a random toss result.</div>
+  </div>
+ </div>
+ <label>Toss won by</label><select id="tossWinner"></select>
+ <label>Decision</label><select id="tossDecision"><option value="bat">Bat first</option><option value="bowl">Bowl first</option></select>
+ <label>Prize / winning amount (PKR, optional)</label><input id="matchPrize" type="number" min="0" placeholder="0">
+ <div class="row" style="margin-top:10px"><button class="btn primary" onclick="startMatch()">Start Match</button><button class="btn" onclick="document.getElementById('matchDialog').close()">Cancel</button></div></form>
+</dialog>
+
+<dialog id="wicketDialog">
+ <h2>Record Dismissal (OUT)</h2>
+ <label>Dismissal type</label>
+ <select id="wType" onchange="updateWicketModal()">
+  <option value="catch">Catch</option>
+  <option value="run-out">Run Out</option>
+  <option value="bowled">Bowled</option>
+  <option value="lbw">LBW</option>
+  <option value="stumped">Stumped</option>
+  <option value="hit-wicket">Hit Wicket</option>
+ </select>
+ <label>Batter dismissed</label>
+ <select id="wBatter"></select>
+ <div id="wFielderWrap">
+  <label id="wFielderLabel">Fielder (Catch / Run Out / Stumped)</label>
+  <select id="wFielder"></select>
+ </div>
+ <div id="wRunsWrap" style="display:none">
+  <label>Runs completed before Run Out</label>
+  <input id="wRuns" type="number" min="0" max="4" value="0">
+ </div>
+ <div class="row" style="margin-top:14px">
+  <button class="btn primary" onclick="confirmWicket()">Confirm OUT</button>
+  <button class="btn" onclick="$('wicketDialog').close()">Cancel</button>
+ </div>
+</dialog>
+
+<div id="fireworksOverlay">
+ <canvas id="fwCanvas"></canvas>
+ <div class="fw-card">
+  <h2 id="fwTitle" style="color:#ffcf70;margin:0 0 6px">🏆 MATCH WINNER!</h2>
+  <div id="fwSubtitle" style="font-size:14px;color:#e5e7eb;margin-bottom:8px"></div>
+  <canvas id="posterCanvas" width="800" height="450"></canvas>
+  <div class="row" style="margin-top:10px">
+   <a id="downloadPoster" class="btn green" download="vcp-winner-poster.png" style="text-decoration:none;text-align:center">⬇ Download Poster</a>
+   <button class="btn" onclick="sharePoster()">↗ Share</button>
+   <button class="btn primary" onclick="closeFireworks()">Close</button>
+  </div>
+ </div>
+</div>
+
+<script>
+window.addEventListener('error',function(e){
+  let d=document.createElement('div');
+  d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#991b1b;color:#fff;padding:10px;font:12px monospace';
+  d.textContent='JS Error: '+e.message+' (line '+e.lineno+')';
+  document.body.appendChild(d);
+});
+const $=id=>document.getElementById(id);
+let db=JSON.parse(localStorage.getItem('vcp_db')||'{"teams":[],"players":[],"fixtures":[],"history":[]}');
+let match=null, stream=null, recorder=null, chunks=[], cameraOn=false, drawLoop=null, overlayImages=new Map();
+let defaultField=[
+ {name:'Long Off',x:50,y:8,pid:''},{name:'Deep Mid',x:75,y:18,pid:''},{name:'Deep Sq',x:91,y:48,pid:''},
+ {name:'Fine Leg',x:75,y:80,pid:''},{name:'Long On',x:50,y:91,pid:''},{name:'Deep Mid W',x:25,y:80,pid:''},
+ {name:'Point',x:9,y:48,pid:''},{name:'Cover',x:25,y:18,pid:''},{name:'Bowler',x:50,y:28,pid:''},{name:'Keeper',x:50,y:68,pid:''}
+];
+let fieldPositions=JSON.parse(localStorage.getItem('vcp_field')||'null')||JSON.parse(JSON.stringify(defaultField));
+
+function save(){localStorage.setItem('vcp_db',JSON.stringify(db));renderAll()}
+function saveField(){localStorage.setItem('vcp_field',JSON.stringify(fieldPositions))}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>$('toast').style.display='none',2400)}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='camera'&&cameraOn)drawOverlay();if(p==='field')renderField()}
+document.addEventListener('click',function(e){
+  let btn=e.target.closest('nav button[data-page]');
+  if(btn){e.preventDefault();showPage(btn.dataset.page);}
+});
+function imgData(file){return new Promise(resolve=>{if(!file)return resolve('');let r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(file)})}
+async function addTeam(){let n=$('teamName').value.trim();if(!n)return toast('Enter a team name');let logo=await imgData($('teamLogo').files[0]);db.teams.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name:n,logo});$('teamName').value='';$('teamLogo').value='';save();toast('Team saved')}
+async function addPlayer(){let n=$('playerName').value.trim(),tid=$('playerTeam').value;if(!n||!tid)return toast('Enter player name and select team');let photo=await imgData($('playerPhoto').files[0]);let isCaptain=$('playerCaptain').checked;if(isCaptain)db.players.filter(p=>p.teamId===tid).forEach(p=>p.captain=false);db.players.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name:n,teamId:tid,photo,role:$('playerRole').value,bowlStyle:$('playerBowlStyle').value,captain:isCaptain});$('playerName').value='';$('playerPhoto').value='';$('playerCaptain').checked=false;save();toast('Player saved')}
+function teamName(id){return db.teams.find(t=>t.id===id)?.name||'Unknown Team'}
+function teamById(id){return db.teams.find(t=>t.id===id)||null}
+function playerById(id){return db.players.find(p=>p.id===id)||null}
+function playersFor(tid){return db.players.filter(p=>p.teamId===tid)}
+function opts(items,placeholder='Select'){return `<option value="">${placeholder}</option>`+items.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function oversText(b){return Math.floor(b/6)+'.'+(b%6)}
+function batTeamId(){return !match?'':(match.innings===1?match.batFirst:match.bowlFirst)}
+function bowlTeamId(){return !match?'':(match.innings===1?match.bowlFirst:match.batFirst)}
+
+function makeRoomCode(){let code='VCP-'+Math.floor(1000+Math.random()*9000);$('roomCode').value=code;$('roomCodeStatus').textContent='Local label created. Cross-device sync requires a hosted signaling server.';toast('Room label created')}
+function copyRoomCode(){let v=$('roomCode').value;if(!v)return toast('Generate a room code first');navigator.clipboard?.writeText(v).then(()=>toast('Room code copied')).catch(()=>toast('Select and copy the room code'))}
+
+function renderAll(){
+ $('homeTeams').textContent=db.teams.length;$('homePlayers').textContent=db.players.length;$('homeMatches').textContent=db.history.length;
+ ['playerTeam','fixA','fixB','matchA','matchB','tossWinner'].forEach(id=>{if($(id))$(id).innerHTML=opts(db.teams)});
+ $('teamList').innerHTML=db.teams.length?db.teams.map(t=>`<div class="listitem"><div>${t.logo?`<img src="${t.logo}" style="width:28px;height:28px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px">`:''}<b>${esc(t.name)}</b><div class="tiny">${playersFor(t.id).length} players</div></div><button class="btn" onclick="deleteTeam('${t.id}')">Delete</button></div>${playersFor(t.id).map(p=>`<div class="listitem" style="padding-left:15px"><span>${p.photo?`<img src="${p.photo}" style="width:32px;height:32px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:7px">`:''}<b>${esc(p.name)}</b><div class="tiny">${esc(p.role||'Player')} · ${esc(p.bowlStyle||'Bowling style not set')} ${p.captain?' · ★ CAPTAIN':''}</div></span><span><button class="btn" onclick="editPlayer('${p.id}')">Edit</button> <button class="btn ghost" onclick="deletePlayer('${p.id}')">Remove</button></span></div>`).join('')}`).join(''):'<div class="empty">No teams yet. Create your first team.</div>';
+ $('fixtureList').innerHTML=db.fixtures.length?db.fixtures.map((f,i)=>`<div class="listitem"><div><b>${esc(teamName(f.a))} vs ${esc(teamName(f.b))}</b><div class="tiny">${esc(f.venue)} · ${esc(f.date||'Date not set')} · ${esc(f.type)}</div></div><button class="btn" onclick="loadFixture(${i})">Start</button></div>`).join(''):'<div class="empty">No fixtures saved.</div>';
+ $('historyList').innerHTML=db.history.length?db.history.slice().reverse().map(m=>`<div class="listitem"><div><b>${esc(m.aName)} ${esc(m.scoreA)} vs ${esc(m.bName)} ${esc(m.scoreB)}</b><div class="tiny">${esc(m.venue)} · ${esc(m.date)} · ${esc(m.result||'Completed')}</div></div><span class="pill">POTM: ${esc(m.mom||'Not set')}</span></div>`).join(''):'<div class="empty">Completed matches will appear here.</div>';
+ renderAnalytics();renderHomeMatch();renderLive();renderField();
+}
+function deleteTeam(id){if(!confirm('Delete this team and its players?'))return;db.teams=db.teams.filter(t=>t.id!==id);db.players=db.players.filter(p=>p.teamId!==id);save()}
+function deletePlayer(id){db.players=db.players.filter(p=>p.id!==id);save()}
+function editPlayer(id){let p=db.players.find(x=>x.id===id);if(!p)return;let name=prompt('Player name:',p.name);if(name===null)return;let role=prompt('Role:',p.role||'Batsman');if(role===null)return;let style=prompt('Bowling style:',p.bowlStyle||'');if(style===null)return;let cap=confirm('Make this player team captain?');if(cap)db.players.filter(x=>x.teamId===p.teamId).forEach(x=>x.captain=false);p.name=name.trim()||p.name;p.role=role;p.bowlStyle=style;p.captain=cap;save();toast('Player updated')}
+
+function newMatch(){if(db.teams.length<2){showPage('teams');toast('Create at least two teams first');return}$('matchA').innerHTML=opts(db.teams);$('matchB').innerHTML=opts(db.teams);if(db.teams[0])$('matchA').value=db.teams[0].id;if(db.teams[1])$('matchB').value=db.teams[1].id;updateTossOptions();$('tossResultText').textContent='Tap Flip Coin for a random toss result.';$('matchDialog').showModal()}
+function updateTossOptions(){let a=$('matchA').value,b=$('matchB').value;let list=[];if(a)list.push(teamById(a));if(b&&b!==a)list.push(teamById(b));$('tossWinner').innerHTML=opts(list.filter(Boolean))}
+function flipTossCoin(){let a=$('matchA').value,b=$('matchB').value;if(!a||!b||a===b)return toast('Select two different teams first');let coin=$('tossCoin');coin.classList.remove('flip');void coin.offsetWidth;coin.classList.add('flip');let outcome=Math.random()<0.5?'heads':'tails';let call=$('tossCall').value;let winner=call===outcome?a:b;setTimeout(()=>{coin.textContent=outcome.toUpperCase();$('tossWinner').value=winner;$('tossResultText').textContent=`Result: ${outcome.toUpperCase()} — ${teamName(winner)} won the toss!`;playTone(880,0.09);toast(`${teamName(winner)} won the toss!`)},800)}
+function loadFixture(i){let f=db.fixtures[i];newMatch();$('matchA').value=f.a;$('matchB').value=f.b;$('matchVenue').value=f.venue;updateTossOptions()}
+function saveFixture(){let a=$('fixA').value,b=$('fixB').value;if(!a||!b||a===b)return toast('Choose two different teams');db.fixtures.push({a,b,venue:$('fixVenue').value,date:$('fixDate').value,type:$('fixType').value,prize:+$('prizeAmount').value||0,stake:+$('stakeAmount').value||0});save();toast('Fixture saved')}
+
+function startMatch(){
+ let a=$('matchA').value,b=$('matchB').value;if(!a||!b||a===b)return toast('Choose two different teams');
+ let toss=$('tossWinner').value;if(!toss)return toast('Select or flip toss winner');
+ let batFirst=$('tossDecision').value==='bat'?toss:(toss===a?b:a);
+ let bowlFirst=batFirst===a?b:a;
+ match={a,b,venue:$('matchVenue').value||'Village Ground',overs:Math.max(1,+$('matchOvers').value||6),prize:+$('matchPrize').value||0,toss,batFirst,bowlFirst,innings:1,score:0,wickets:0,balls:0,extras:0,bat:{},bowl:{},striker:'',nonStriker:'',bowler:'',lastOverBowler:'',overLock:false,events:[],fow:[],partnerships:[],curPartner:{runs:0,balls:0},innings1:null,started:new Date().toLocaleString(),mom:'',comment:'Match started'};
+ let bp=playersFor(batFirst),op=playersFor(bowlFirst);
+ match.striker=bp[0]?.id||'';match.nonStriker=bp[1]?.id||'';match.bowler=op[0]?.id||'';
+ $('matchDialog').close();showPage('live');renderLive();toast('Match started!');
+}
+
+function pName(id){return db.players.find(p=>p.id===id)?.name||'Select player'}
+function batStat(id){return match.bat[id]||(match.bat[id]={runs:0,balls:0,fours:0,sixes:0,out:false,howOut:''})}
+function bowlStat(id){return match.bowl[id]||(match.bowl[id]={runs:0,balls:0,wickets:0,maidens:0})}
+function setBatter(which,id){if(!match)return;match[which]=id;renderLive()}
+function setBowler(id){
+ if(!match)return;
+ if(match.overLock){
+  if(!id||id===match.lastOverBowler){toast('Choose a DIFFERENT bowler from the previous over');$('bowler').value=match.bowler;return}
+  match.bowler=id;match.overLock=false;
+  $('nextBowlerHint').textContent='New over started with '+pName(id)+'. Scoring unlocked!';
+  toast('Bowler changed: '+pName(id));renderLive();return;
+ }
+ match.bowler=id;renderLive();
+}
+function snapshotMatch(){
+ let clone=JSON.parse(JSON.stringify(match));
+ delete clone.historyStack;
+ return clone;
+}
+function ensureStack(){if(!match.historyStack)match.historyStack=[]}
+
+function addEvent(type,runs=0,legal=true,extra=0,meta={}){
+ if(!match)return toast('Start a match first');
+ if(match.overLock&&type!=='dead'){toast('Over complete! Select a different next bowler first.');return}
+ ensureStack();
+ match.historyStack.push(snapshotMatch());
+ let isWicket=['wicket','catch','run-out','bowled','lbw','stumped','hit-wicket'].includes(type);
+ let totalBallRuns=runs+extra;
+ let dismissedId=meta.batterId||match.striker;
+ let striker=match.striker,bowler=match.bowler;
+ let isFirstBallDuck=false;
+
+ if(striker){
+  let bs=batStat(striker);
+  if(type==='run')bs.runs+=runs;
+  if(type==='no-ball'&&runs>0)bs.runs+=runs;
+  if(type!=='wide'&&type!=='dead')bs.balls++;
+  if(runs===4&&(type==='run'||type==='no-ball'))bs.fours++;
+  if(runs===6&&(type==='run'||type==='no-ball'))bs.sixes++;
+ }
+ if(bowler){
+  let bw=bowlStat(bowler);
+  if(type==='run')bw.runs+=runs;
+  else if(type==='wide'||type==='no-ball')bw.runs+=extra+runs;
+  if(legal)bw.balls++;
+  if(['wicket','catch','bowled','lbw','stumped','hit-wicket'].includes(type))bw.wickets++;
+ }
+
+ match.score+=totalBallRuns;
+ if(type==='wide'||type==='no-ball')match.extras+=extra;
+ else if(type==='bye'||type==='legbye')match.extras+=runs;
+ if(legal)match.balls++;
+
+ if(type!=='dead'){
+  match.curPartner.runs+=totalBallRuns;
+  if(type!=='wide')match.curPartner.balls++;
+ }
+
+ let evLabel='';
+ if(isWicket){
+  match.wickets++;
+  let dStat=batStat(dismissedId);
+  dStat.out=true;
+  let fName=meta.fielderId?pName(meta.fielderId):'';
+  let bName=bowler?pName(bowler):'';
+  if(type==='catch')dStat.howOut=`c ${fName||'fielder'} b ${bName}`;
+  else if(type==='run-out')dStat.howOut=`run out (${fName||'fielder'})`;
+  else if(type==='bowled')dStat.howOut=`b ${bName}`;
+  else if(type==='lbw')dStat.howOut=`lbw b ${bName}`;
+  else if(type==='stumped')dStat.howOut=`st ${fName||'keeper'} b ${bName}`;
+  else if(type==='hit-wicket')dStat.howOut=`hit wicket b ${bName}`;
+  else dStat.howOut='out';
+
+  if(dStat.runs===0&&dStat.balls<=1)isFirstBallDuck=true;
+  match.fow.push({w:match.wickets,score:match.score,overs:oversText(match.balls),batter:pName(dismissedId),how:dStat.howOut});
+  match.partnerships.push({w:match.wickets,runs:match.curPartner.runs,balls:match.curPartner.balls});
+  match.curPartner={runs:0,balls:0};
+  evLabel=`W (${type.toUpperCase()})`;
+
+  let next=playersFor(batTeamId()).find(p=>p.id!==match.striker&&p.id!==match.nonStriker&&(!match.bat[p.id]||!match.bat[p.id].out));
+  if(dismissedId===match.nonStriker)match.nonStriker=next?.id||'';
+  else match.striker=next?.id||'';
+ }else{
+  evLabel=type==='run'?String(runs):type==='wide'?`WD+${extra}`:type==='no-ball'?`NB+${extra}`:type==='bye'?`B${runs}`:type==='legbye'?`LB${runs}`:'DB';
+ }
+
+ if((type==='run'||type==='bye'||type==='legbye')&&runs%2===1)swapStrike(false);
+
+ let overCompleted=false;
+ if(legal&&match.balls>0&&match.balls%6===0){
+  swapStrike(false);
+  match.lastOverBowler=match.bowler;
+  match.overLock=true;
+  overCompleted=true;
+ }
+
+ match.events.push({type,runs,extra,legal,label:evLabel,batter:pName(striker),bowler:pName(bowler)});
+ match.comment=isFirstBallDuck?'GOLDEN DUCK!':isWicket?'WICKET!':type==='run'&&runs===6?'SIX!':type==='run'&&runs===4?'FOUR!':evLabel;
+
+ let target=match.innings===2&&match.innings1?match.innings1.score+1:null;
+ let maxBalls=match.overs*6;
+ renderLive();drawOverlay();
+ playMatchSound(type,runs,isFirstBallDuck);
+
+ if(match.wickets>=10||(target!==null&&match.score>=target)||match.balls>=maxBalls){
+  match.overLock=false;
+  if(match.innings===1){setTimeout(()=>{toast('Innings complete! Starting 2nd innings.');finishInnings()},700)}
+  else{setTimeout(()=>completeMatch(),700)}
+  return;
+ }
+ if(overCompleted){
+  $('nextBowlerHint').textContent='Over complete! Select a different bowler to unlock scoring.';
+  toast('Over complete — select next bowler');
+ }
+}
+function addRuns(n){if(!match)return toast('Start a match first');addEvent('run',n,true,0)}
+function addExtra(t){if(!match)return toast('Start a match first');if(t==='wide')addEvent('wide',0,false,1);else if(t==='no-ball')addEvent('no-ball',0,false,1);else if(t==='bye')addEvent('bye',1,true,0);else if(t==='legbye')addEvent('legbye',1,true,0);else addEvent('dead',0,false,0)}
+
+function takeWicket(){
+ if(!match)return toast('Start a match first');
+ if(match.overLock)return toast('Over complete! Select a different bowler first.');
+ if(match.wickets>=10)return toast('All out');
+ let batters=[];
+ if(match.striker)batters.push({id:match.striker,name:pName(match.striker)+' (Striker *)'});
+ if(match.nonStriker)batters.push({id:match.nonStriker,name:pName(match.nonStriker)+' (Non-striker)'});
+ $('wBatter').innerHTML=batters.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+ $('wFielder').innerHTML=opts(playersFor(bowlTeamId()),'Select fielder');
+ $('wType').value='catch';$('wRuns').value='0';
+ updateWicketModal();
+ $('wicketDialog').showModal();
+}
+function updateWicketModal(){
+ let t=$('wType').value;
+ $('wFielderWrap').style.display=['catch','run-out','stumped'].includes(t)?'block':'none';
+ $('wFielderLabel').textContent=t==='catch'?'Fielder who took the catch':t==='stumped'?'Wicketkeeper':'Fielder who completed run-out';
+ $('wRunsWrap').style.display=t==='run-out'?'block':'none';
+}
+function confirmWicket(){
+ let type=$('wType').value;
+ let batterId=$('wBatter').value;
+ let fielderId=$('wFielder').value;
+ let runs=type==='run-out'?Math.max(0,parseInt($('wRuns').value,10)||0):0;
+ $('wicketDialog').close();
+ addEvent(type,runs,true,0,{batterId,fielderId});
+ if(!match.striker||!match.nonStriker)toast('Select the next batter from Choose next batter');
+}
+
+function swapStrike(redraw=true){if(!match)return;let t=match.striker;match.striker=match.nonStriker;match.nonStriker=t;if(redraw)renderLive()}
+function undoBall(){
+ if(!match||!match.historyStack||!match.historyStack.length)return toast('Nothing to undo');
+ let prev=match.historyStack.pop();
+ prev.historyStack=match.historyStack;
+ match=prev;
+ renderLive();drawOverlay();toast('Last ball undone');
+}
+function chooseNextBatter(){if(!match)return toast('Start a match first');let available=playersFor(batTeamId()).filter(p=>p.id!==match.striker&&p.id!==match.nonStriker&&(!match.bat[p.id]||!match.bat[p.id].out));if(!available.length)return toast('No unused batter available');let names=available.map((p,i)=>`${i+1}. ${p.name}`).join('\n');let n=prompt('Choose next batter by number:\\n'+names,'1');let p=available[(parseInt(n,10)||1)-1];if(!p)return;if(!match.striker)match.striker=p.id;else match.nonStriker=p.id;renderLive();toast('Next batter: '+p.name)}
+function declareInnings(){if(!match)return toast('Start a match first');if(!confirm('Declare this innings and move to the next innings?'))return;finishInnings()}
+
+function renderLive(){
+ let btns=document.querySelectorAll('#scoringButtons button');
+ if(!match){
+  $('batTeamName').textContent='No match selected';$('scoreText').innerHTML='0/0 <span class="overs">(0.0)</span>';
+  $('overLockBanner').style.display='none';btns.forEach(b=>b.disabled=false);
+  return;
+ }
+ $('overLockBanner').style.display=match.overLock?'flex':'none';
+ btns.forEach(b=>{b.disabled=match.overLock});
+ let batting=batTeamId(),bowling=bowlTeamId();
+ let legal=match.balls,crr=legal?(match.score/(legal/6)):0;
+ let projected=Math.round(crr*match.overs);
+ let target=match.innings===2&&match.innings1?match.innings1.score+1:null;
+ let remaining=Math.max(0,match.overs*6-legal),need=target===null?null:Math.max(0,target-match.score);
+ $('batTeamName').textContent=teamName(batting);
+ $('inningsLabel').textContent=`${match.innings===1?'1st':'2nd'} innings · ${match.venue} · ${match.overs} overs`;
+ $('scoreText').innerHTML=`${match.score}/${match.wickets} <span class="overs">(${oversText(legal)})</span>`;
+ $('crr').textContent=crr.toFixed(2);
+ $('projected').textContent=match.innings===1?(legal?projected:'—'):'—';
+ $('extrasTotal').textContent=match.extras;
+ $('partnershipStat').textContent=`${match.curPartner.runs} (${match.curPartner.balls})`;
+ $('tickerText').innerHTML=`${esc(teamName(match.a))} <b>VS</b> ${esc(teamName(match.b))} <b>•</b> ${esc(match.venue)} <b>•</b> VILLAGE CRICKET PRO v1.5 <b>•</b> AMAN ALI`;
+ if($('bannerMatchTitle'))$('bannerMatchTitle').textContent=`${teamName(match.a)} VS ${teamName(match.b)}`;
+ $('target').textContent=target??'—';$('required').textContent=need===null?'—':need;$('rrr').textContent=need===null?'—':remaining?(need/(remaining/6)).toFixed(2):'—';
+ $('striker').innerHTML=opts(playersFor(batting));$('nonStriker').innerHTML=opts(playersFor(batting));$('bowler').innerHTML=opts(playersFor(bowling));
+ $('striker').value=match.striker;$('nonStriker').value=match.nonStriker;$('bowler').value=match.bowler;
+ $('matchStatus').textContent=`${teamName(batting)} batting · ${teamName(bowling)} bowling · Toss: ${teamName(match.toss)} · ${match.comment||'In progress'}`;
+ $('liveLastSix').innerHTML=match.events.slice(-6).map(e=>{
+  let cls=(e.type==='run'&&(e.runs===4||e.runs===6))?'boundary':(['catch','run-out','wicket','bowled','lbw','stumped','hit-wicket'].includes(e.type)?'wicket':(['wide','no-ball'].includes(e.type)?'extra':''));
+  return `<span class="ball-chip ${cls}">${esc(e.label)}</span>`;
+ }).join('')||'<span class="tiny" style="color:#94a3b8">Last 6 balls appear here</span>';
+
+ let bRows=Object.entries(match.bat).map(([id,s])=>`<tr><td><b>${esc(pName(id))}</b>${id===match.striker&&!s.out?' <span class="bat-ind">*</span>':''}${s.out?` <div class="tiny">${esc(s.howOut||'out')}</div>`:''}</td><td>${s.runs}</td><td>${s.balls}</td><td>${s.fours}</td><td>${s.sixes}</td><td>${s.balls?(s.runs/s.balls*100).toFixed(1):'0.0'}</td></tr>`).join('');
+ $('batTable').innerHTML=bRows?`<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${bRows}</table>`:'<div class="empty">No batting data yet.</div>';
+ let wRows=Object.entries(match.bowl).map(([id,s])=>`<tr><td><b>${esc(pName(id))}</b></td><td>${oversText(s.balls)}</td><td>${s.runs}</td><td>${s.wickets}</td><td>${s.balls?(s.runs/(s.balls/6)).toFixed(2):'0.00'}</td></tr>`).join('');
+ $('bowlTable').innerHTML=wRows?`<table><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>${wRows}</table>`:'<div class="empty">No bowling data yet.</div>';
+ $('fowList').innerHTML=match.fow.length?match.fow.map(f=>`<span class="pill">${f.w}-${f.score} (${esc(f.batter)}, ${f.overs} ov)</span>`).join(''):'No wickets fallen yet.';
+ $('partnershipList').innerHTML=match.partnerships.length?match.partnerships.map(p=>`<span class="pill">Wkt ${p.w}: ${p.runs} runs (${p.balls}b)</span>`).join('')+` <span class="pill">Current: ${match.curPartner.runs} (${match.curPartner.balls}b)</span>`:`Current: ${match.curPartner.runs} (${match.curPartner.balls}b)`;
+ $('commentary').innerHTML=match.events.slice(-12).reverse().map(e=>`<span class="pill">${esc(e.label)} · ${esc(e.batter)}</span>`).join('')||'Scoring events will appear here.';
+ updateOverlayDetails();
+}
+
+function finishInnings(){
+ if(!match)return;
+ if(match.innings===1){
+  match.innings1={score:match.score,wickets:match.wickets,balls:match.balls,bat:JSON.parse(JSON.stringify(match.bat)),bowl:JSON.parse(JSON.stringify(match.bowl))};
+  match.innings=2;match.score=0;match.wickets=0;match.balls=0;match.extras=0;match.bat={};match.bowl={};match.events=[];match.fow=[];match.partnerships=[];match.curPartner={runs:0,balls:0};match.overLock=false;match.lastOverBowler='';match.historyStack=[];
+  let bp=playersFor(batTeamId()),op=playersFor(bowlTeamId());match.striker=bp[0]?.id||'';match.nonStriker=bp[1]?.id||'';match.bowler=op[0]?.id||'';match.comment='Second innings';
+  renderLive();toast('Second innings started — Target: '+(match.innings1.score+1));
+ }else completeMatch();
+}
+
+function calcPOTM(m){
+ let best='',bestPts=-1;
+ let scoreBat=o=>Object.entries(o||{}).forEach(([id,s])=>{let pts=s.runs+(s.sixes*2)+s.fours;if(pts>bestPts){bestPts=pts;best=pName(id)}});
+ let scoreBowl=o=>Object.entries(o||{}).forEach(([id,s])=>{let pts=s.wickets*25;if(pts>bestPts){bestPts=pts;best=pName(id)}});
+ scoreBat(m.innings1?.bat);scoreBat(m.bat);scoreBowl(m.innings1?.bowl);scoreBowl(m.bowl);
+ return best||'Team Effort';
+}
+
+function completeMatch(){
+ let s1=match.innings1?.score??0,w1=match.innings1?.wickets??0;
+ let aScore=match.batFirst===match.a?`${s1}/${w1}`:`${match.score}/${match.wickets}`;
+ let bScore=match.batFirst===match.b?`${s1}/${w1}`:`${match.score}/${match.wickets}`;
+ let n1=match.batFirst===match.a?s1:match.score,n2=match.batFirst===match.b?s1:match.score;
+ let winner=n1===n2?'Match Tied':(n1>n2?teamName(match.a)+' Won':teamName(match.b)+' Won');
+ let autoMom=calcPOTM(match);
+ let mom=prompt('Player of the Match (auto-suggested):',autoMom)||autoMom;
+ let rec={aName:teamName(match.a),bName:teamName(match.b),scoreA:aScore,scoreB:bScore,venue:match.venue,date:new Date().toLocaleString(),result:winner,mom,prize:match.prize,batStats:{...match.innings1?.bat,...match.bat},bowlStats:{...match.innings1?.bowl,...match.bowl}};
+ db.history.push(rec);save();
+ playCelebrationSound();
+ showFireworks(rec);
+ match=null;renderLive();
+}
+
+function renderHomeMatch(){if(!match){$('homeCurrent').innerHTML='No match started yet. Create a match to begin scoring.';return}$('homeCurrent').innerHTML=`<b>${esc(teamName(match.a))} vs ${esc(teamName(match.b))}</b><div class="score" style="font-size:34px">${match.score}/${match.wickets} <span class="overs">(${oversText(match.balls)})</span></div><button class="btn primary" onclick="showPage('live')">Open Live Scoring</button>`}
+function renderAnalytics(){
+ let agg={};
+ db.history.forEach(h=>{
+  Object.entries(h.batStats||{}).forEach(([id,s])=>{if(!agg[id])agg[id]={inns:0,runs:0,balls:0,best:0,wkts:0};agg[id].inns++;agg[id].runs+=s.runs;agg[id].balls+=s.balls;if(s.runs>agg[id].best)agg[id].best=s.runs});
+  Object.entries(h.bowlStats||{}).forEach(([id,s])=>{if(!agg[id])agg[id]={inns:0,runs:0,balls:0,best:0,wkts:0};agg[id].wkts+=s.wickets});
+ });
+ let rows=db.players.map(p=>{let a=agg[p.id]||{inns:0,runs:0,balls:0,best:0,wkts:0};let sr=a.balls?(a.runs/a.balls*100).toFixed(1):'0.0';return `<tr><td><b>${esc(p.name)}</b></td><td>${esc(teamName(p.teamId))}</td><td>${a.inns}</td><td>${a.runs}</td><td>${a.best}</td><td>${a.wkts}</td><td>${sr}</td></tr>`}).join('');
+ $('analyticsTable').innerHTML=rows?`<table><tr><th>Player</th><th>Team</th><th>Inns</th><th>Runs</th><th>Best</th><th>Wkts</th><th>SR</th></tr>${rows}</table>`:'<div class="empty">Add players and complete matches to populate stats.</div>';
+}
+
+function renderField(){
+ let area=$('fieldArea');if(!area)return;
+ area.innerHTML=fieldPositions.map((fp,i)=>{
+  let p=fp.pid?playerById(fp.pid):null;
+  let av=p&&p.photo?`<img src="${p.photo}">`:`<span class="fav">${(p?p.name:fp.name).slice(0,2).toUpperCase()}</span>`;
+  return `<div class="fielder" data-idx="${i}" style="left:${fp.x}%;top:${fp.y}%">${av}<span class="ftxt"><b>${esc(p?p.name:fp.name)}</b><small>${esc(fp.name)}</small></span></div>`;
+ }).join('');
+ area.querySelectorAll('.fielder').forEach(makeDraggable);
+}
+function makeDraggable(el){
+ let idx=parseInt(el.dataset.idx,10),down=false,moved=false;
+ el.addEventListener('pointerdown',e=>{down=true;moved=false;el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{
+  if(!down)return;moved=true;
+  let r=$('fieldArea').getBoundingClientRect();
+  let x=Math.max(4,Math.min(96,(e.clientX-r.left)/r.width*100));
+  let y=Math.max(4,Math.min(96,(e.clientY-r.top)/r.height*100));
+  el.style.left=x+'%';el.style.top=y+'%';
+  fieldPositions[idx].x=x;fieldPositions[idx].y=y;
+ });
+ el.addEventListener('pointerup',()=>{
+  if(!down)return;down=false;saveField();
+  if(!moved){
+   let fp=fieldPositions[idx];
+   let pos=prompt('Position name:',fp.name);if(pos!==null&&pos.trim())fp.name=pos.trim();
+   let pool=match?playersFor(bowlTeamId()):db.players;
+   if(pool.length){
+    let list=pool.map((p,k)=>`${k+1}. ${p.name}`).join('\n');
+    let pick=prompt('Assign player number (blank to clear):\n'+list,'');
+    if(pick!==null){let n=parseInt(pick,10);fp.pid=(n>=1&&pool[n-1])?pool[n-1].id:''}
+   }
+   saveField();renderField();
+  }
+ });
+}
+function autoAssignFielders(){
+ let pool=match?playersFor(bowlTeamId()):db.players;
+ if(!pool.length)return toast('Add players first');
+ fieldPositions.forEach((fp,i)=>{fp.pid=pool[i%pool.length]?.id||''});
+ saveField();renderField();toast('Fielders assigned');
+}
+function addFielder(){let n=prompt('Position name:','Slip');if(!n)return;fieldPositions.push({name:n,x:50,y:50,pid:''});saveField();renderField()}
+function resetField(){fieldPositions=JSON.parse(JSON.stringify(defaultField));saveField();renderField()}
+
+async function startCamera(){try{let [w,h]=$('quality').value.split('x').map(Number);stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('facing').value,width:{ideal:w},height:{ideal:h}},audio:true});$('cameraVideo').srcObject=stream;$('cameraVideo').style.display='block';$('cameraPlaceholder').style.display='none';cameraOn=true;drawOverlay();toast('Camera started')}catch(e){toast('Camera unavailable: '+e.message)}}
+function stopCamera(){if(recorder&&recorder.state==='recording')recorder.stop();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;cameraOn=false;clearInterval(drawLoop);$('cameraVideo').style.display='none';$('cameraCanvas').style.display='none';$('cameraPlaceholder').style.display='grid';toast('Camera stopped')}
+function imageFromData(url){if(!url)return null;let im=overlayImages.get(url);if(!im){im=new Image();im.src=url;overlayImages.set(url,im)}return im.complete&&im.naturalWidth?im:null}
+function setAvatarEl(el,url,fallback){
+ if(!el)return;
+ if(url){
+  if(el.tagName==='IMG'){if(el.src!==url)el.src=url;}
+  else{let img=document.createElement('img');img.id=el.id;img.className=el.className;img.src=url;el.replaceWith(img);}
+ }else{
+  if(el.tagName==='IMG'){let div=document.createElement('div');div.id=el.id;div.className=el.className;div.textContent=fallback.slice(0,2).toUpperCase();el.replaceWith(div);}
+  else el.textContent=fallback.slice(0,2).toUpperCase();
+ }
+}
+function updateOverlayDetails(){
+ if(!match)return;
+ let bt=teamById(batTeamId()),wt=teamById(bowlTeamId());
+ let st=playerById(match.striker),ns=playerById(match.nonStriker),bw=playerById(match.bowler);
+ let sStat=match.bat[match.striker]||{runs:0,balls:0},nsStat=match.bat[match.nonStriker]||{runs:0,balls:0},bwStat=match.bowl[match.bowler]||{balls:0,runs:0,wickets:0};
+ $('overlayBatterName').innerHTML=`<b>${esc(st?.name||'Select striker')} *</b>`;
+ $('overlayBatterStat').textContent=`${sStat.runs} (${sStat.balls})`;
+ $('overlayNonStrikerName').textContent=ns?.name||'Select non-striker';
+ $('overlayNonStrikerStat').textContent=`${nsStat.runs} (${nsStat.balls})`;
+ $('overlayBowlerName').textContent=bw?.name||'Select bowler';
+ $('overlayBowlerStat').textContent=`${oversText(bwStat.balls)} ov · ${bwStat.runs}-${bwStat.wickets}`;
+ $('overlayScoreText').textContent=`${match.score}/${match.wickets} · ${oversText(match.balls)} OVERS`;
+ let crr=match.balls?(match.score/(match.balls/6)):0;
+ $('overlayProjText').textContent=`CRR ${crr.toFixed(2)}`+(match.innings===1&&match.balls?` · PROJ ${Math.round(crr*match.overs)}`:'');
+ $('overlayBallChips').innerHTML=match.events.slice(-6).map(e=>{
+  let cls=(e.type==='run'&&(e.runs===4||e.runs===6))?'boundary':(['catch','run-out','wicket','bowled','lbw','stumped','hit-wicket'].includes(e.type)?'wicket':(['wide','no-ball'].includes(e.type)?'extra':''));
+  return `<span class="ball-chip ${cls}">${esc(e.label)}</span>`;
+ }).join('')||'<span class="ball-chip">—</span>';
+ if($('ovBatLogo'))setAvatarEl($('ovBatLogo'),bt?.logo,bt?.name||'BAT');
+ if($('ovBowlLogo'))setAvatarEl($('ovBowlLogo'),wt?.logo,wt?.name||'BWL');
+ if($('ovStrikerImg'))setAvatarEl($('ovStrikerImg'),st?.photo,st?.name||'ST');
+ if($('ovNonStrikerImg'))setAvatarEl($('ovNonStrikerImg'),ns?.photo,ns?.name||'NS');
+ if($('ovBowlerImg'))setAvatarEl($('ovBowlerImg'),bw?.photo,bw?.name||'BW');
+}
+function drawCircleImage(ctx,url,x,y,r,label){let im=imageFromData(url);ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.closePath();ctx.fillStyle='#34465e';ctx.fill();ctx.clip();if(im)ctx.drawImage(im,x-r,y-r,r*2,r*2);else{ctx.fillStyle='white';ctx.font=`bold ${Math.round(r*.55)}px Arial`;ctx.textAlign='center';ctx.fillText(label.slice(0,2).toUpperCase(),x,y+r*.2)}ctx.restore();ctx.strokeStyle='#f2c45f';ctx.lineWidth=Math.max(2,r*.08);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()}
+function drawOverlay(){
+ if(!cameraOn)return;let v=$('cameraVideo'),c=$('cameraCanvas'),ctx=c.getContext('2d');let [w,h]=$('quality').value.split('x').map(Number);c.width=w;c.height=h;c.style.display='block';v.style.display='none';clearInterval(drawLoop);
+ function frame(){
+  if(!cameraOn||!v.videoWidth)return;ctx.drawImage(v,0,0,w,h);
+  if($('overlayOn').value==='yes'&&match){
+   let bt=teamById(batTeamId()),wt=teamById(bowlTeamId()),st=playerById(match.striker),ns=playerById(match.nonStriker),bw=playerById(match.bowler);
+   let bs=match.bat[match.striker]||{runs:0,balls:0},nss=match.bat[match.nonStriker]||{runs:0,balls:0},bws=match.bowl[match.bowler]||{balls:0,runs:0,wickets:0};
+   let bh=h*0.21,top=h-bh;ctx.fillStyle='rgba(5,12,24,.92)';ctx.fillRect(0,top,w,bh);ctx.fillStyle='#d92732';ctx.fillRect(0,top,w*.01,bh);
+   let r=bh*.22;
+   drawCircleImage(ctx,bt?.logo,w*.045,top+bh*.35,r,bt?.name||'BAT');
+   drawCircleImage(ctx,st?.photo,w*.10,top+bh*.35,r,st?.name||'ST');
+   drawCircleImage(ctx,ns?.photo,w*.10,top+bh*.76,r*.78,ns?.name||'NS');
+   ctx.textAlign='left';ctx.fillStyle='#ffcf70';ctx.font=`bold ${Math.round(bh*.14)}px Arial`;
+   ctx.fillText(`● ${(st?.name||'Striker').toUpperCase()} *`,w*.14,top+bh*.32);
+   ctx.fillStyle='#fff';ctx.font=`${Math.round(bh*.11)}px Arial`;ctx.fillText(`${bs.runs} (${bs.balls})`,w*.14,top+bh*.48);
+   ctx.fillStyle='#cbd5e1';ctx.font=`${Math.round(bh*.11)}px Arial`;ctx.fillText(`${ns?.name||'Non-striker'}  ${nss.runs} (${nss.balls})`,w*.14,top+bh*.79);
+   ctx.fillStyle='#101b2d';ctx.fillRect(w*.39,top+bh*.1,w*.22,bh*.8);
+   ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font=`bold ${Math.round(bh*.28)}px Arial`;ctx.fillText(`${match.score}/${match.wickets}`,w*.5,top+bh*.46);
+   ctx.fillStyle='#ffcf70';ctx.font=`bold ${Math.round(bh*.13)}px Arial`;ctx.fillText(`${oversText(match.balls)} / ${match.overs} OV`,w*.5,top+bh*.66);
+   drawCircleImage(ctx,bw?.photo,w*.66,top+bh*.42,r,bw?.name||'BW');
+   drawCircleImage(ctx,wt?.logo,w*.72,top+bh*.42,r*.78,wt?.name||'BWL');
+   ctx.textAlign='left';ctx.fillStyle='#ffcf70';ctx.font=`bold ${Math.round(bh*.13)}px Arial`;ctx.fillText((bw?.name||'Bowler').toUpperCase(),w*.76,top+bh*.38);
+   ctx.fillStyle='#fff';ctx.font=`${Math.round(bh*.115)}px Arial`;ctx.fillText(`${oversText(bws.balls)} ov · ${bws.runs}-${bws.wickets}`,w*.76,top+bh*.58);
+  }
+ }
+ frame();drawLoop=setInterval(frame,1000/25);
+}
+async function toggleRecord(){if(!cameraOn)return toast('Start camera first');if(recorder&&recorder.state==='recording'){recorder.stop();return}let c=$('cameraCanvas'),out=c.captureStream(25);stream.getAudioTracks().forEach(t=>out.addTrack(t));chunks=[];let mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm';try{recorder=new MediaRecorder(out,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{let blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob);$('downloadVideo').href=url;$('downloadVideo').style.display='inline-block';$('recordStatus').textContent='Recording saved';$('recordBtn').textContent='● Start Recording';toast('Recording ready')};recorder.start(1000);$('recordBtn').textContent='■ Stop Recording';$('recordStatus').textContent='Recording…'}catch(e){toast('Recording error: '+e.message)}}
+
+let audioCtx=null,crowdEnabled=true;
+function initAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}
+function toggleCrowd(){crowdEnabled=!crowdEnabled;$('crowdBtn').textContent=crowdEnabled?'🔊 Crowd reactions: ON':'🔇 Crowd reactions: OFF'}
+function playTone(freq,dur=0.2,type='triangle'){if(!crowdEnabled)return;try{initAudio();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0.18,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+function crowdBurst(freq=950,dur=1.4){if(!crowdEnabled)return;try{initAudio();let len=Math.floor(audioCtx.sampleRate*dur),buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++){let t=i/len;d[i]=(Math.random()*2-1)*Math.min(1,t*10)*Math.pow(1-t,1.4)*0.32}let src=audioCtx.createBufferSource();src.buffer=buf;let f=audioCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.6;src.connect(f);f.connect(audioCtx.destination);src.start()}catch(e){}}
+function playDuckSound(){if(!crowdEnabled)return;playTone(320,0.22,'sawtooth');setTimeout(()=>playTone(230,0.35,'sawtooth'),200);crowdBurst(480,1.5)}
+function playCelebrationSound(){if(!crowdEnabled)return;[523,659,784,1046].forEach((f,i)=>setTimeout(()=>playTone(f,0.25),i*130));crowdBurst(1200,2.2)}
+function speak(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.rate=1.02;window.speechSynthesis.speak(u)}
+function playMatchSound(type,runs,isDuck){
+ if(isDuck){playDuckSound();speak('Golden Duck! First ball out!');return}
+ if(type==='run'&&runs===6){crowdBurst(1100,1.6);speak('SIX!')}
+ else if(type==='run'&&runs===4){crowdBurst(950,1.2);speak('FOUR!')}
+ else if(['wicket','catch','run-out','bowled','lbw','stumped','hit-wicket'].includes(type)){crowdBurst(650,1.5);playTone(220,0.25,'sawtooth');speak('OUT! '+type.replace('-',' '))}
+ else if(type==='wide'){speak('Wide')}
+ else if(type==='no-ball'){speak('No ball')}
+}
+
+let fwAnim=null;
+function showFireworks(rec){
+ $('fwTitle').textContent='🏆 '+rec.result;
+ $('fwSubtitle').textContent=`${rec.aName} (${rec.scoreA}) vs ${rec.bName} (${rec.scoreB}) · POTM: ${rec.mom}`;
+ drawPoster(rec);
+ $('fireworksOverlay').style.display='flex';
+ let c=$('fwCanvas'),ctx=c.getContext('2d');c.width=window.innerWidth;c.height=window.innerHeight;
+ let parts=[];
+ function boom(){let x=Math.random()*c.width,y=Math.random()*c.height*0.6,col=`hsl(${Math.random()*360},90%,60%)`;for(let i=0;i<36;i++){let a=Math.random()*Math.PI*2,sp=2+Math.random()*5;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col})}}
+ let tick=0;
+ function loop(){ctx.clearRect(0,0,c.width,c.height);if(tick++%28===0)boom();parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;p.life-=0.02;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill()});parts=parts.filter(p=>p.life>0);fwAnim=requestAnimationFrame(loop)}
+ loop();
+}
+function closeFireworks(){cancelAnimationFrame(fwAnim);$('fireworksOverlay').style.display='none';showPage('home')}
+function drawPoster(rec){
+ let c=$('posterCanvas'),ctx=c.getContext('2d');
+ let g=ctx.createLinearGradient(0,0,800,450);g.addColorStop(0,'#0f172a');g.addColorStop(0.55,'#1e3a5f');g.addColorStop(1,'#a91525');
+ ctx.fillStyle=g;ctx.fillRect(0,0,800,450);
+ ctx.strokeStyle='#f0ad24';ctx.lineWidth=8;ctx.strokeRect(18,18,764,414);
+ ctx.textAlign='center';ctx.fillStyle='#ffcf70';ctx.font='bold 24px Arial';ctx.fillText('VILLAGE CRICKET PRO v1.5',400,72);
+ ctx.fillStyle='#fff';ctx.font='bold 46px Arial';ctx.fillText(rec.result.toUpperCase(),400,145);
+ ctx.fillStyle='#e2e8f0';ctx.font='bold 28px Arial';ctx.fillText(`${rec.aName}  ${rec.scoreA}  vs  ${rec.bName}  ${rec.scoreB}`,400,225);
+ ctx.fillStyle='#ffcf70';ctx.font='bold 22px Arial';ctx.fillText(`PLAYER OF THE MATCH: ${rec.mom}`,400,295);
+ ctx.fillStyle='#cbd5e1';ctx.font='18px Arial';ctx.fillText(`${rec.venue} · ${rec.date}`,400,350);
+ ctx.fillStyle='#fff';ctx.font='14px Arial';ctx.fillText('CREATED & DEVELOPED BY AMAN ALI',400,400);
+ $('downloadPoster').href=c.toDataURL('image/png');
+}
+function sharePoster(){
+ let c=$('posterCanvas');
+ if(navigator.share&&c.toBlob){
+  c.toBlob(b=>{let f=new File([b],'vcp-winner-poster.png',{type:'image/png'});navigator.share({title:'Village Cricket Pro Result',files:[f]}).catch(()=>toast('Use Download Poster to share'))});
+ }else toast('Use Download Poster to save & share on WhatsApp/social media');
+}
+
+try{renderAll();}catch(err){console.error(err);toast('Loaded with minor issue: '+err.message);}
+</script>
+</body>
+</html>
