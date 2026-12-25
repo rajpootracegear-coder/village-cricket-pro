@@ -160,3 +160,64 @@ export function mountPromoGateOverlay() {
     }
   });
 }
+
+const VCP_DB_NAME = "VillageCricketProDB";
+const VCP_DB_STORE = "app_state";
+
+function openVcpDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(VCP_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(VCP_DB_STORE)) {
+        db.createObjectStore(VCP_DB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function saveAppDataDB(key, value) {
+  const db = await openVcpDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(VCP_DB_STORE, "readwrite");
+    tx.objectStore(VCP_DB_STORE).put(value, key);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function loadAppDataDB(key, fallback = null) {
+  const db = await openVcpDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(VCP_DB_STORE, "readonly");
+    const req = tx.objectStore(VCP_DB_STORE).get(key);
+    req.onsuccess = () => resolve(req.result ?? fallback);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function clearAppDataDB(key) {
+  const db = await openVcpDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(VCP_DB_STORE, "readwrite");
+    tx.objectStore(VCP_DB_STORE).delete(key);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function saveStateSafe(key, value) {
+  try {
+    await saveAppDataDB(key, value);
+    return { ok: true, storage: "indexeddb" };
+  } catch (err) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return { ok: true, storage: "localstorage_fallback" };
+    } catch (e) {
+      return { ok: false, error: e };
+    }
+  }
+}
