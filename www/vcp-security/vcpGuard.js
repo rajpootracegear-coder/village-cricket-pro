@@ -221,3 +221,40 @@ export async function saveStateSafe(key, value) {
     }
   }
 }
+
+export async function loadTeamsSafe() {
+  const teams = await loadAppDataDB("vcp_teams_v1", null);
+  if (Array.isArray(teams)) return teams;
+  try {
+    const legacy = JSON.parse(localStorage.getItem("vcp_teams_v1") || "[]");
+    return Array.isArray(legacy) ? legacy : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveTeamSafe(team) {
+  const existing = await loadTeamsSafe();
+  const id = team.id || `team_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const normalized = {
+    id,
+    name: (team.name || "").trim(),
+    logo: team.logo || "",
+    players: Array.isArray(team.players) ? team.players : [],
+    updatedAt: Date.now(),
+  };
+  if (!normalized.name) return { ok: false, error: "Team name required" };
+
+  const idx = existing.findIndex(
+    (t) => t.id === id || t.name.toLowerCase() === normalized.name.toLowerCase()
+  );
+  const nextList = [...existing];
+  if (idx >= 0) {
+    nextList[idx] = { ...nextList[idx], ...normalized };
+  } else {
+    nextList.push(normalized);
+  }
+
+  const res = await saveStateSafe("vcp_teams_v1", nextList);
+  return { ...res, teams: nextList };
+}
