@@ -258,3 +258,38 @@ export async function saveTeamSafe(team) {
   const res = await saveStateSafe("vcp_teams_v1", nextList);
   return { ...res, teams: nextList };
 }
+
+window.VcpStorage = window.VcpStorage || {};
+
+export async function syncTeamsSelect(selector = "select, [data-team-select], #playerTeamSelect, #teamSelect") {
+  const teams = await loadTeamsSafe();
+  window.VcpStorage.teams = teams;
+  const selects = document.querySelectorAll(selector);
+  selects.forEach((sel) => {
+    if (!sel || sel.tagName !== "SELECT") return;
+    const prev = sel.value;
+    sel.innerHTML = "";
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = teams.length ? "Select Team" : "No teams saved yet";
+    sel.appendChild(placeholder);
+
+    teams.forEach((t) => {
+      const opt = document.createElement("option");
+      opt.value = t.id || t.name;
+      opt.textContent = t.name;
+      opt.dataset.teamName = t.name;
+      sel.appendChild(opt);
+    });
+
+    if (prev && [...sel.options].some((o) => o.value === prev)) {
+      sel.value = prev;
+    }
+  });
+  document.dispatchEvent(new CustomEvent("vcp:teams-updated", { detail: teams }));
+  return teams;
+}
+
+window.VcpStorage.loadTeamsSafe = loadTeamsSafe;
+window.VcpStorage.saveTeamSafe = saveTeamSafe;
+window.VcpStorage.syncTeamsSelect = syncTeamsSelect;
