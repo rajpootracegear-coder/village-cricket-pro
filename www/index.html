@@ -758,5 +758,6 @@ function sharePoster(){
 
 try{renderAll();}catch(err){console.error(err);toast('Loaded with minor issue: '+err.message);}
 </script>
+<script type="module">import { purgeLegacyLocalStorageImages, mountPromoGateOverlay } from "./vcp-security/vcpGuard.js"; purgeLegacyLocalStorageImages(); mountPromoGateOverlay();</script>
 </body>
 </html>
